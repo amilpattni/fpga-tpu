@@ -1,0 +1,34 @@
+source common.qsf
+set_global_assignment -name FAMILY "MAX 10"
+set_global_assignment -name DEVICE 10M50DAF484C7G
+set_global_assignment -name NUM_PARALLEL_PROCESSORS 4
+source rtl_sources.tcl
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/pe.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/systolic_array.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/input_buffer.sv
+
+set_global_assignment -name TOP_LEVEL_ENTITY pe
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY ../build/quartus/pe_check
+set_global_assignment -name SDC_FILE ../constraints/pe_check.sdc
+
+# Use the board clock pin; other ports model internal connections for this check.
+set_location_assignment PIN_P11 -to clk
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
+set_instance_assignment -name VIRTUAL_PIN ON -to reset
+set_instance_assignment -name VIRTUAL_PIN ON -to weight_in[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to weight_valid_in
+set_instance_assignment -name VIRTUAL_PIN ON -to pixel_in[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to pixel_valid_in
+set_instance_assignment -name VIRTUAL_PIN ON -to psum_in[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to psum_valid_in
+set_instance_assignment -name VIRTUAL_PIN ON -to pixel_out[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to pixel_valid_out
+set_instance_assignment -name VIRTUAL_PIN ON -to psum_out[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to psum_valid_out
+
+set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

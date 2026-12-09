@@ -1,0 +1,20 @@
+# Image storage alone: byte writes, eight-pixel reads, no UART or feeder yet.
+source common.qsf
+set_global_assignment -name TOP_LEVEL_ENTITY input_buffer
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/input_buffer.sv
+set_parameter -name PIXEL_COUNT 784
+set_parameter -name LANES 8
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY ../build/quartus/input_buffer_check
+set_global_assignment -name SDC_FILE ../constraints/array_check.sdc
+set_location_assignment PIN_P11 -to clk
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
+set_instance_assignment -name VIRTUAL_PIN ON -to reset
+set_instance_assignment -name VIRTUAL_PIN ON -to write_en
+set_instance_assignment -name VIRTUAL_PIN ON -to "write_address[*]"
+set_instance_assignment -name VIRTUAL_PIN ON -to "write_data[*]"
+set_instance_assignment -name VIRTUAL_PIN ON -to read_en
+set_instance_assignment -name VIRTUAL_PIN ON -to "read_address[*]"
+set_instance_assignment -name VIRTUAL_PIN ON -to "read_data[*]"
+set_instance_assignment -name VIRTUAL_PIN ON -to read_valid
+
+set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"

@@ -1,1 +1,228 @@
 # Software
+
+`model.py` defines the floating-point digit network. Each input image is flattened
+into 784 pixel values. The first layer produces 64 values, ReLU replaces negative
+values with zero, and the second layer produces ten scores for digits 0 through 9.
+Both layers include learned biases. Training will teach the weights and biases.
+
+The model accepts a floating-point tensor shaped `(batch_size, 784)` and returns
+raw scores shaped `(batch_size, 10)`. The digit with the highest score is the
+prediction. These scores are called logits and can be passed directly to
+PyTorch's cross-entropy loss during training.
+
+To try the model from the repository root in PowerShell, run:
+
+```powershell
+.\.venv\Scripts\python.exe -c "import torch; from software.model import DigitModel; model = DigitModel(); print(model); print('Output shape:', model(torch.zeros(1, 784)).shape)"
+```
+
+The output shape should be `torch.Size([1, 10])`. The weights are initialized
+randomly, so meaningful digit predictions require training.
+
+## MNIST inputs
+
+Run the data preview from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m software.data
+```
+
+The first run downloads MNIST into `data/`, which Git ignores. Later runs reuse
+those files. MNIST provides 60,000 training images and 10,000 test images with
+their correct digit labels. We will use the test set to measure accuracy.
+
+Each image has 28 rows and 28 columns. `prepare_image` divides pixel brightness
+by 255 and flattens the image row by row into 784 floating-point values. Black
+becomes 0, white becomes 1, and gray becomes a value between them. Labels remain
+integers from 0 through 9.
+
+The preview groups 64 images into an input tensor shaped `(64, 784)`, alongside
+64 labels. It also saves `data/mnist-example.png` so you can inspect the first
+image. This batch size is a preview setting and can be adjusted during training.
+
+## Train the floating-point baseline
+
+From the repository root, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m software.train
+```
+
+This reserves 5,000 of the original 60,000 training images for validation and
+trains on the remaining 55,000 for ten epochs, using Adam with a learning rate
+of 0.001 and batches of 64. Cross-entropy
+loss compares the ten raw scores with each image's correct label. Backpropagation
+and the optimizer adjust the weights and biases to reduce that loss.
+
+The training images are shuffled each epoch. Seed 42 fixes the training/validation
+split, initial weights, and shuffle sequence for repeat runs in the same
+environment. Four CPU threads
+are used by default. Results can vary across library versions and computers.
+
+After every epoch, the script measures validation loss and accuracy without
+updating weights. It keeps the weights with the highest validation accuracy,
+using lower validation loss to break a tie. After all ten epochs, it restores
+those selected weights and measures accuracy once on the separate 10,000-image
+test set. This selection allows us to keep an earlier epoch if later training
+generalizes less well. Validation and test images never update the weights.
+The checkpoint is saved to
+`artifacts/mnist-float.pt`, including weights, biases, training settings, losses,
+preprocessing description, and test accuracy. Git ignores this generated folder.
+Rerunning the command replaces the checkpoint after the new run completes.
+
+The initial run on December 7, 2026 used five epochs and all 60,000 training
+images, without a validation split. It achieved **96.84%
+test accuracy (9,684 of 10,000 correct)**, with test cross-entropy loss 0.103256.
+Mean training loss fell from 0.3972 in epoch 1 to 0.0946 in epoch 5. Reloading the
+saved checkpoint and evaluating the full test set reproduced that accuracy.
+That original checkpoint is retained as `artifacts/mnist-float-5epochs.pt`.
+
+The ten-epoch run on the same date used the 55,000/5,000 training/validation
+split and selected epoch 10, with **97.12% validation accuracy** and validation
+loss 0.100302. Its final test accuracy was **97.29% (9,729 of 10,000 correct)**,
+with test loss 0.087817. Reloading the selected checkpoint reproduced both
+validation and test results. Validation loss was nearly flat between epochs
+9 and 10 (0.1002 and 0.1003), while validation accuracy rose from 97.08% to
+97.12%. The selected epoch follows the validation-accuracy rule described above.
+This measures performance on MNIST; drawings from the future application will
+also need preprocessing checks and testing.
+
+Settings can be adjusted with `--epochs`, `--batch-size`, `--learning-rate`,
+`--seed`, `--threads`, and `--output`. Use a different output path to keep another
+run, for example `--output artifacts/experiment.pt`.
+
+To load the trained weights in Python from the repository root:
+
+```python
+import torch
+from software.model import DigitModel
+
+checkpoint = torch.load("artifacts/mnist-float.pt", map_location="cpu", weights_only=True)
+model = DigitModel()
+model.load_state_dict(checkpoint["model_state_dict"])
+model.eval()
+# Pass batches prepared with software.data.prepare_image to model inside
+# torch.inference_mode(). The highest-scoring digit is scores.argmax(dim=1).
+```
+
+The existing environment uses Python 3.14.2. To install the recorded CPU PyTorch
+and torchvision versions in a fresh environment, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r software/requirements.txt
+```
+
+## Draw a digit
+
+From the repository root, launch the local desktop app:
+
+```powershell
+.\.venv\Scripts\python.exe -m software.draw
+```
+
+Draw one digit using the left mouse button, then click Predict. That click
+processes the finished drawing and runs inference. The input preview and scores
+appear together. Starting another stroke clears the previous preview and result
+until you click Predict again. Clear resets the drawing, input preview, and
+results.
+
+The Model input preview shows the exact grayscale image supplied to the model.
+Preprocessing crops the ink, preserves its proportions while fitting it within
+20 by 20 pixels, and centres its brightness on a 28 by 28 black image. The same
+pixel scaling and row order used for MNIST then produce the 784 input values.
+Blank drawings show no prediction.
+
+The ten displayed percentages are softmax-normalized model scores. They show
+how the model ranks the digits and are not calibrated estimates of correctness.
+Accuracy on mouse drawings needs separate testing from the MNIST test result.
+
+The app uses Tkinter supplied with the standard Windows Python installation,
+Pillow already installed with torchvision, and the existing PyTorch environment.
+It loads `artifacts/mnist-float.pt`. To use another checkpoint, pass
+`--checkpoint artifacts/another-model.pt`.
+
+- `draw.py` handles the canvas and result display.
+- `preprocessing.py` produces a 28 by 28 image from a drawing.
+- `inference.py` loads the floating-point model and returns ten raw scores from
+  784 input values. Future integer and FPGA inference can use the same inputs
+  and return scores to the interface.
+
+## Integer software reference
+
+Convert the trained floating-point model and measure accuracy:
+
+```powershell
+.\.venv\Scripts\python.exe -m software.quantize
+```
+
+The converter uses the original 55,000 training images to calibrate the hidden
+range. The 5,000 validation images and 10,000 test images are evaluated separately.
+It saves `artifacts/mnist-integer.pt` with integer parameters, scales, rescaling
+constants, calibration details, and accuracy measurements. Rerunning replaces
+this integer checkpoint. The floating-point checkpoint is read as the source.
+
+The December 7, 2026 conversion achieved 97.14% validation accuracy and 97.29%
+test accuracy. The floating-point results were 97.12% and 97.29%, respectively.
+Test predictions agreed on 99.86% of images. Equal aggregate accuracy allows
+individual predictions to differ.
+
+The arithmetic contract is as follows.
+
+- Input pixels and stored ReLU outputs are unsigned 8-bit values, from 0 to 255.
+- Weights are signed 8-bit values, limited to -127 through 127, with one scale
+  per layer. The scale is the layer's largest absolute weight divided by 127.
+- The input scale is 1/255. The hidden scale is the largest floating-point ReLU
+  output on the calibration images divided by 255.
+- Biases are rounded to signed 32-bit integers using the product of that layer's
+  input and weight scales. Conversion rounds to nearest with ties away from zero.
+- Accumulate each dot product and bias in signed 32-bit range. Export checks an
+  absolute-sum bound covering every possible input and every partial sum.
+- After layer 1, apply ReLU, multiply by the exported integer multiplier, add
+  `2**29`, and shift right 30 bits. The multiplier approximates
+  `input_scale * hidden_weight_scale / hidden_scale * 2**30` rounded to nearest.
+  This nonnegative calculation rounds halfway cases upward. Clamp to 0–255.
+- The rescaling multiply uses a signed 64-bit temporary, with its bound checked
+  during export. FPGA rescaling will need to implement the same operation.
+- Keep layer 2's ten scores in signed 32-bit form. All ten share the exported
+  output scale, so their integer values can be compared directly.
+
+`integer.py` performs inference entirely with integer operations, using int64
+software temporaries to calculate the specified results exactly. The bounds
+checked during conversion establish that the dot products fit signed 32-bit
+hardware accumulators. The converter uses floating-point arithmetic to select
+scales and export parameters.
+
+To run one image through the saved integer model:
+
+```python
+from software.integer import IntegerPredictor
+
+predictor = IntegerPredictor()
+# pixels is a torch.uint8 tensor containing 784 processed grayscale image bytes.
+scores = predictor.predict(pixels)
+digit = scores.argmax().item()
+```
+
+The drawing app has an Inference selector for Floating point and Integer.
+Draw once, select a mode, and click Predict. Switching modes preserves the
+drawing and clears the old result, allowing you to compare both modes by
+clicking Predict again. Both modes use the same processed 28 by 28 image.
+
+Integer mode passes the 784 grayscale bytes directly to `IntegerPredictor`.
+The predicted digit comes from the largest raw integer score. For displaying
+softmax percentages, the app multiplies the scores by the exported output scale
+on the PC. Integer network inference remains entirely integer arithmetic.
+The integer checkpoint is loaded when you first select Integer. If it is
+missing, the app explains how to generate it and returns to Floating point.
+Use `--integer-checkpoint artifacts/another-integer.pt` for a different export.
+
+## FPGA weight export
+
+Run `.venv/Scripts/python.exe software/export_weights.py --rows 8 --cols 8`
+from the repository root to export the integer checkpoint's weights for an
+8x8 array. Change rows/cols and regenerate when changing array dimensions.
+The exporter verifies every weight and padded lane and writes diagonal ROM
+contents, wiring, reference words and a provenance manifest under
+`hardware/mem/weights_8x8/`. See the hardware README for the address layout,
+simulation command and Quartus weight_rom_check revision. Biases and finishing
+constants remain in the checkpoint until their hardware milestone.

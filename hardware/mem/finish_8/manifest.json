@@ -1,0 +1,16 @@
+{
+  "checkpoint_sha256": "75d00b41a750b87161933cc46c586202bd9521c58477cf962ea607416f599fac",
+  "multiplier": 414080,
+  "shift": 30,
+  "vectors": 336,
+  "real_images": 16,
+  "bias_address": "hidden group 0..7; output group 8..9",
+  "files": {
+    "biases.hex": "8496c0f538175d279c66a21e75c5b10411320ddb1f7a4b37a804c0f3ed43886e",
+    "constants.svh": "07d849a1cfef6983f3cc2f02729dc8ff20f0ef6b7067c6c58dfc5ba3f7a5aec2",
+    "hidden.hex": "5ec008b7d9d1328aa275a309d71879dbd3e873c28266dcabce9b1c05d468e933",
+    "pixels.hex": "e1ac90816bf56f17cee70386ee29a93e81ce24872c4394c2dc3254b4259bfb15",
+    "scores.hex": "403d129bc6a81d6a9e067b495d426f4a4d3ebfba81f67809cf21945661745014",
+    "vectors.hex": "69561c57651647826d6806c67f5661d47a658b0b5dc3275edd2ec68615e85671"
+  }
+}

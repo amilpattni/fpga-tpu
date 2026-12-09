@@ -221,3 +221,18 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Downloaded datasets and data previews
+/data/
+
+# Generated trained models
+/artifacts/
+
+# Quartus-generated project state (build/ outputs are already ignored)
+/hardware/quartus/db/
+/hardware/quartus/incremental_db/
+/hardware/quartus/output_files/
+/hardware/quartus/*.qws
+
+# Editor backups
+*.bak

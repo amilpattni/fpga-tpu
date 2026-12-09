@@ -1,0 +1,15 @@
+# Working preferences
+
+- Read PROJECT_PLAN.md and inspect the existing setup before making changes.
+- Keep all implementation, setup, and design decisions consistent with the project goal: a parameterized FPGA handwritten-digit recognition accelerator, supported by working software and integer inference that matches the FPGA arithmetic. Use PROJECT_PLAN.md to guide each milestone.
+- Reuse the existing .venv environment.
+- Handle software implementation and routine setup with simple, readable code and minimal abstractions.
+- Work one small milestone at a time. Explain it briefly, implement and verify it, then explain the result and how to try it.
+- Use 8x8 for future hardware simulation and Quartus checks. Keep the RTL parameterized, but do not routinely repeat 4x4 or 5x3 checks unless the user requests them.
+- Prefer simple, clear RTL and real synthesizable storage/control for the complete design; use testbenches to drive external inputs and verify results. Save the detailed walkthrough of all SV files for the end.
+- Preserve the interactive inference-core explorer as a reference for explanations and future improvements. Its location and trace regeneration commands are documented in hardware/README.md. Keep its cycle behavior consistent with verified RTL when updating it.
+- Keep the user involved in hardware and tool setup. Before creating or changing those files, explain the proposed filenames, each file's role, and important settings or assumptions. Introduce new Quartus concepts in plain language and keep changes small enough to review together.
+- Bring meaningful design choices to the user with a clear explanation before proceeding.
+- Begin with the 784 → 64 → 10 floating-point model. Later, build integer software inference that matches FPGA arithmetic exactly.
+- Leave hardware implementation for a later hands-on milestone with the user.
+- Keep downloaded datasets and temporary files out of Git.

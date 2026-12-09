@@ -2,6 +2,9 @@
 
 This is the general build order. Detailed architecture decisions will be worked out as each part is built and tested.
 
+The flexible [RTL build reference plan](hardware/README.md#rtl-build-reference-plan)
+lists hardware blocks, testbenches, and Quartus verification checkpoints.
+
 ## 1. Set up Git
 
 - Create the repository and basic project setup.
@@ -33,8 +36,8 @@ This is the general build order. Detailed architecture decisions will be worked 
 
 ## 6. Build and test one processing element
 
-- Implement weight storage, multiplication, addition, and registered outputs.
-- Add the control signals needed for loading weights and identifying valid data.
+- Consume aligned pixel, weight, and partial-sum inputs in a two-stage pipeline.
+- Use independent input valid signals; accept a new calculation every clock.
 - Check its results and clock-by-clock behavior in simulation.
 
 ## 7. Build the parameterized systolic array
@@ -46,12 +49,13 @@ This is the general build order. Detailed architecture decisions will be worked 
 ## 8. Add memory and data access
 
 - Store inputs, weights, biases, and running sums.
-- Decide how values are loaded into the array and how results are saved.
+- Export ordered weight streams grouped by array diagonal and define synchronous
+  ROM reads, pixel delivery, and result storage.
 - Test those reads and writes before running an entire layer.
 
 ## 9. Build the tile-controller FSM
 
-- Coordinate **load → compute → collect → next tile**.
+- Coordinate **start streams → overlapping compute/collect → drain → finish group**.
 - Move through input groups and neuron groups while preserving their sums.
 - Check a complete layer against the integer software version.
 
