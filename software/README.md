@@ -203,10 +203,10 @@ scores = predictor.predict(pixels)
 digit = scores.argmax().item()
 ```
 
-The drawing app has an Inference selector for Floating point and Integer.
+The drawing app has an Inference selector for Floating point, Integer, and FPGA.
 Draw once, select a mode, and click Predict. Switching modes preserves the
 drawing and clears the old result, allowing you to compare both modes by
-clicking Predict again. Both modes use the same processed 28 by 28 image.
+clicking Predict again. All three modes use the same processed 28 by 28 image.
 
 Integer mode passes the 784 grayscale bytes directly to `IntegerPredictor`.
 The predicted digit comes from the largest raw integer score. For displaying
@@ -307,7 +307,8 @@ and signed int32[10] score output as integer software inference. It returns the
 hardware scores and exposes the returned prediction as `last_digit`. Weights,
 biases, rescaling and layer control all run on the FPGA. The PC performs packet
 encoding/CRC validation and checks that hardware argmax agrees with its scores.
-This does not yet add a new mode to the drawing GUI.
+The drawing app's FPGA mode uses this client directly; CPU inference is only
+used when you select a CPU mode.
 
 The client uses [pySerial 3.5](https://pypi.org/project/pyserial/), pinned in
 requirements.txt. Install into the existing environment if needed:
@@ -329,6 +330,42 @@ MNIST download. Weight and finishing manifests must identify the same checkpoint
 Use `--images 1` for a first smoke test. The physical 16-image run passed on
 December 9, 2026: 160 exact scores. The latest run after removing optional board
 LED diagnostics averaged 74.6 ms for the UART round trip.
+
+### Live drawing on the FPGA
+
+With the same board image and wiring, start the drawing app in FPGA mode:
+
+```powershell
+.\.venv\Scripts\python.exe -m software.draw --fpga --port COM3
+```
+
+This opens COM3 automatically. Draw a digit and click **Predict**. The PC
+preprocesses the drawing into 784 unsigned pixel bytes, sends them to the FPGA,
+and displays the ten returned scores and predicted digit. All network arithmetic
+runs on the board. Transfers run in a background thread so the window stays
+responsive. The displayed time includes sending the image and receiving the
+response; it is not a measurement of FPGA compute time alone.
+
+You can also select **FPGA** in the existing app, choose the adapter's COM port,
+and click **Connect**. **Refresh** updates the available ports. Opening the port
+does not verify the programmed design; a successful prediction verifies the link.
+**Disconnect**, selecting a CPU mode, or closing the window releases the port.
+Drawing, mode changes, and additional predictions are temporarily disabled during
+a transfer so the displayed result always belongs to the submitted drawing.
+
+FPGA-only startup needs no local PyTorch model checkpoints: weights and biases
+are already on the board. For display percentages, the PC reads `output_scale`
+from `hardware/mem/finish_8/manifest.json` and applies softmax to the returned
+integer scores. This display calculation does not change the hardware prediction.
+The manifest must belong to the model programmed into the FPGA. Regenerating
+finishing exports also updates this scale. CPU modes still need their respective
+local checkpoints.
+
+On a transfer error, the app clears the result and disconnects. Check the board
+configuration/wiring, then reconnect; the app does not substitute a CPU result.
+The live GUI path was checked against physical FPGA scores on December 9, 2026,
+including CPU mode switching, reconnect, timeout recovery, and closing during a
+transfer.
 
 The protocol is fixed-size, CRC-protected and stop-and-wait; see hardware/README.md
 for the byte layout, status codes and reset behavior. One client owns the serial

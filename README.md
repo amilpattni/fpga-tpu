@@ -27,8 +27,10 @@ specific two-layer model and 8x8 configuration.
   All ten scores for each of 16 real MNIST images matched the reference on the
   physical FPGA (160 exact scores). Latest UART round trip averaged 74.6 ms at 115200 baud.
 - The complete board design meets 50 MHz timing: 9,996 logic elements, 128
-  embedded 9-bit multiplier elements, and 82 M9Ks. Connecting live drawings to
-  this hardware client remains the next software milestone.
+  embedded 9-bit multiplier elements, and 82 M9Ks.
+- The drawing app now supports live FPGA predictions over UART. Physical-board
+  results for test drawings match the integer software reference exactly, and
+  transfers run without freezing the interface.
 
 ## Project map
 
@@ -58,6 +60,16 @@ With the full image programmed and the UART wiring connected:
 .\.venv\Scripts\python.exe -m software.test_fpga --port COM3
 ```
 
+To draw and predict on the board:
+
+```powershell
+.\.venv\Scripts\python.exe -m software.draw --fpga --port COM3
+```
+
+The app opens the port, then waits for you to draw and click **Predict**. CPU
+floating-point and integer modes remain available for comparison. Close other
+serial clients before connecting.
+
 ## Interactive architecture walkthrough
 
 The [standalone walkthrough](hardware/docs/inference-core-explorer.html) follows
@@ -75,7 +87,8 @@ See the software and hardware READMEs for environment setup and individual tests
 
 Downloaded MNIST data, `.venv`, trained PyTorch checkpoints, and compiler outputs
 are intentionally excluded. The selected ROM exports are included, so Quartus
-can compile the current model without retraining. Scripts that regenerate exports
-or run the drawing app require local checkpoints/data; follow the software guide
-to recreate them. Retraining may select different weights, so regenerate all
+can compile the current model without retraining. FPGA mode in the drawing app
+also works without local checkpoints. Scripts that regenerate exports or run CPU
+inference require local checkpoints/data; follow the software guide to recreate
+them. Retraining may select different weights, so regenerate all
 model-dependent ROMs and references together when changing checkpoints.

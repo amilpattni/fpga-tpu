@@ -2,6 +2,7 @@
   "checkpoint_sha256": "75d00b41a750b87161933cc46c586202bd9521c58477cf962ea607416f599fac",
   "multiplier": 414080,
   "shift": 30,
+  "output_scale": 0.0007049684089266775,
   "vectors": 336,
   "real_images": 16,
   "bias_address": "hidden group 0..7; output group 8..9",

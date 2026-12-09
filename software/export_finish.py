@@ -60,6 +60,6 @@ for group in range(8):
     e=((b.clamp_min(0)*mult+(1<<(shift-1)))>>shift).clamp(0,255)
     vectors.append((0,group,t.tolist(),e.tolist()))
 hex_file('vectors.hex',[layer | (group<<1) | sum((int(t[c])&0xffffffff)<<(8+32*c) for c in range(8)) | sum((int(e[c])&0xffffffff)<<(264+32*c) for c in range(8)) for layer,group,t,e in vectors],520)
-manifest=dict(checkpoint_sha256=checkpoint_hash,multiplier=mult,shift=shift,vectors=len(vectors),real_images=16,bias_address='hidden group 0..7; output group 8..9',files={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in out.iterdir() if f.name!='manifest.json'})
+manifest=dict(checkpoint_sha256=checkpoint_hash,multiplier=mult,shift=shift,output_scale=float(p['output_scale']),vectors=len(vectors),real_images=16,bias_address='hidden group 0..7; output group 8..9',files={f.name:hashlib.sha256(f.read_bytes()).hexdigest() for f in out.iterdir() if f.name!='manifest.json'})
 (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 print(f'PASS: exported biases, constants and {len(vectors)} finishing reference groups from 16 real MNIST images and boundary cases')
