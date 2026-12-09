@@ -1,0 +1,2 @@
+# Keep the interactive architecture documentation out of GitHub language statistics.
+hardware/docs/*.html linguist-documentation=true
