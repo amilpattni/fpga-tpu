@@ -1,2 +1,6 @@
 # Keep the interactive architecture documentation out of GitHub language statistics.
 hardware/docs/*.html linguist-documentation=true
+# Model data and generated ROM wiring are required build inputs, not handwritten code.
+hardware/mem/**/*.hex linguist-generated=true
+hardware/mem/**/manifest.json linguist-generated=true
+hardware/mem/**/weight_roms.sv linguist-generated=true

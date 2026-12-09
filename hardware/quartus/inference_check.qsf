@@ -13,7 +13,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/inference_core.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../mem/weights_8x8/weight_roms.sv
 set_global_assignment -name INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE WITH ERAM"
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY ../build/quartus/inference_check
-set_global_assignment -name SDC_FILE ../constraints/array_check.sdc
+set_global_assignment -name SDC_FILE ../constraints/inference_check.sdc
 set_location_assignment PIN_P11 -to clk
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
 set_instance_assignment -name VIRTUAL_PIN ON -to "reset"

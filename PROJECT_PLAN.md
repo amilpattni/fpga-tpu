@@ -1,91 +1,30 @@
-# FPGA TPU Project Plan
+# Project plan
 
-This is the general build order. Detailed architecture decisions will be worked out as each part is built and tested.
+The goal is a parameterized FPGA handwritten-digit recognition accelerator,
+with a working drawing app and integer software reference that matches hardware.
 
-The flexible [RTL build reference plan](hardware/README.md#rtl-build-reference-plan)
-lists hardware blocks, testbenches, and Quartus verification checkpoints.
+## Completed
 
-## 1. Set up Git
+- [x] Train and evaluate the 784 → 64 → 10 floating-point model.
+- [x] Convert it to integer arithmetic and verify accuracy.
+- [x] Build the drawing app with manual prediction and a processed-image preview.
+- [x] Build and verify the PE and systolic array.
+- [x] Add model ROMs, input RAM, feeder, result collector, and layer finishing.
+- [x] Sequence both layers and store hidden values and final scores automatically.
+- [x] Add UART communication and a complete DE10-Lite top.
+- [x] Compile at 50 MHz and verify physical FPGA scores against the reference.
+- [x] Connect live drawings to the FPGA and verify the app end to end.
+- [x] Establish CPU compute benchmarks and simulated FPGA cycle counts.
 
-- Create the repository and basic project setup.
-- Keep software and hardware separate; refine the folders as we build.
+## Next work
 
-## 2. Build the floating-point model
+- [ ] Improve the drawing app's appearance and fullscreen layout.
+- [ ] Refine the README and project presentation together.
+- [ ] Add a verified physical compute-latency measurement.
+- [ ] Explore faster clocks after recording the current working baseline.
+- [ ] Extend full-system configuration and compare other array sizes.
 
-- Train a **784 → 64 → 10** network in PyTorch.
-- Measure its accuracy and save the trained weights.
-- Confirm the network is suitable before converting it.
-
-## 3. Build the drawing application
-
-- Draw a digit and convert it into the model's 784 input values.
-- Show the processed image and prediction.
-- Keep the interface separate from whatever performs inference.
-
-## 4. Build the integer software version
-
-- Convert weights, inputs, biases, and intermediate values into hardware-friendly formats.
-- Perform normal software calculations using the exact integer rules intended for the FPGA.
-- Compare accuracy with the floating-point model; use quantization-aware training if needed.
-
-## 5. Establish the working software baseline
-
-- Connect the drawing app to integer inference.
-- Check that preprocessing, both layers, and predictions work together.
-- Keep this version as the reference for checking FPGA calculations.
-
-## 6. Build and test one processing element
-
-- Consume aligned pixel, weight, and partial-sum inputs in a two-stage pipeline.
-- Use independent input valid signals; accept a new calculation every clock.
-- Check its results and clock-by-clock behavior in simulation.
-
-## 7. Build the parameterized systolic array
-
-- Connect the PEs into an initial **4×4 array**.
-- Make rows, columns, and number widths configurable.
-- Test data movement, partial sums, and another array size early.
-
-## 8. Add memory and data access
-
-- Store inputs, weights, biases, and running sums.
-- Export ordered weight streams grouped by array diagonal and define synchronous
-  ROM reads, pixel delivery, and result storage.
-- Test those reads and writes before running an entire layer.
-
-## 9. Build the tile-controller FSM
-
-- Coordinate **start streams → overlapping compute/collect → drain → finish group**.
-- Move through input groups and neuron groups while preserving their sums.
-- Check a complete layer against the integer software version.
-
-## 10. Run both layers on the same hardware
-
-- Add the control needed to switch layers and select their weights.
-- Apply bias, ReLU, and integer rescaling where required.
-- Store the 64 hidden values, use them as layer 2's inputs, and produce ten scores.
-- Handle unused rows or columns in incomplete tiles.
-
-## 11. Build and test UART communication
-
-- Implement the UART receiver and transmitter.
-- Test sending known data between the PC and FPGA.
-- Define how an image request and its returned results are packaged.
-
-## 12. Integrate the complete FPGA system
-
-- Coordinate **receive image → run inference → return scores**.
-- Connect UART, memory, controllers, and the array.
-- Verify that the FPGA's ten scores exactly match integer software results.
-
-## 13. Connect the live drawing application
-
-- Send the processed drawing to the FPGA.
-- Receive its scores and display the predicted digit without freezing the interface.
-- Allow CPU and FPGA inference to be selected for comparison.
-
-## 14. Measure and scale up
-
-- Measure correctness, resource usage, clock speed, and overall response time.
-- Try larger array configurations using the same parameterized design.
-- Improve whichever part actually limits performance.
+The [RTL build reference plan](hardware/docs/rtl-build-plan.md) remains available
+for extending or rebuilding hardware blocks. The usual order is RTL → testbench
+→ simulation → Quartus resource and timing checks. Keep future work consistent
+with the project goal and exact integer arithmetic.

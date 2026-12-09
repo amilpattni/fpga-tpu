@@ -14,6 +14,5 @@
 - Preserve the interactive inference-core explorer as a reference for explanations and future improvements. Its location and trace regeneration commands are documented in hardware/README.md. Keep its cycle behavior consistent with verified RTL when updating it.
 - Keep the user involved in hardware and tool setup. Before creating or changing those files, explain the proposed filenames, each file's role, and important settings or assumptions. Introduce new Quartus concepts in plain language and keep changes small enough to review together.
 - Bring meaningful design choices to the user with a clear explanation before proceeding.
-- Begin with the 784 → 64 → 10 floating-point model. Later, build integer software inference that matches FPGA arithmetic exactly.
-- Leave hardware implementation for a later hands-on milestone with the user.
+- Maintain the working 784 → 64 → 10 model, integer reference, and complete 8x8 FPGA design. Verify changes against the exact integer arithmetic before updating the baseline.
 - Keep downloaded datasets and temporary files out of Git.
