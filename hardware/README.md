@@ -202,9 +202,10 @@ Select Quartus revision **de10_lite**, compile, and program the temporary
 `build/quartus/de10_lite/de10_lite.sof`. The main and diagnostic echo revisions
 share `constraints/de10_lite_pins.qsf` and `constraints/de10_lite.sdc`;
 these replace the earlier echo-specific constraint filenames. GPIO wiring,
-50 MHz clock, KEY0 reset, and voltage levels are unchanged. In main mode LEDR0
-is the heartbeat, LEDR1 stays on after an inference completes, and LEDR2 stays
-on after a packet/framing/core error. KEY0 clears the diagnostic state. Power
+50 MHz clock, KEY0 reset, and voltage levels are unchanged. The main design holds
+LEDR0..2 off: the temporary heartbeat counter and sticky LED status registers
+have been removed. Completion and errors are reported through the UART protocol.
+KEY0 resets the design. Power
 loss requires loading the .sof again; configuration flash is not modified.
 
 ### Version-1 stop-and-wait packets
@@ -254,16 +255,19 @@ test additionally passed one full 790-byte request and 48-byte response using
 accelerated UART bits; that exploratory test remains under ignored build/.
 The standalone UART bit-level tests remain available separately.
 
-Full Quartus compilation passed at 50 MHz: 10,037/49,760 logic elements (20%),
+Full Quartus compilation passed at 50 MHz: 9,996/49,760 logic elements (20%),
 128/288 embedded 9-bit multipliers (44%), 82/182 M9Ks (45%), no unconstrained
 paths, two recognized synchronizer chains, and no critical warnings. Worst
-internal setup slack was +6.926 ns; worst hold slack +0.089 ns. The 50 warnings
-are existing unused ROM write-port tie-offs and the two tool/interface notices.
+internal setup slack was +5.422 ns; worst hold slack +0.095 ns. The 54 warnings
+are existing unused ROM write-port tie-offs, the two tool/interface notices,
+and expected constant-output warnings for the three LEDs held low.
 
 On December 9, 2026 the main .sof was loaded through USB-Blaster into JTAG
 device 0x031050DD. `python -m software.test_fpga --port COM3` passed all 16 real
 MNIST fixture images with **all 160 scores exactly matching the Python reference**
-and matching argmax predictions. Mean PC/UART round trip was **73.7 ms**.
+and matching argmax predictions. After removing the main LED diagnostics and
+reloading the board, all 160 scores passed again; mean PC/UART round trip on
+that run was **74.6 ms**.
 The inference core's 1,201-cycle / 24.02 us computation is distinct from that
 communication-inclusive round trip; no direct hardware latency counter is
 returned by this protocol yet. Live drawing-app integration is the next step.

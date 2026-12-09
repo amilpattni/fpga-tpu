@@ -20,12 +20,9 @@ module de10_lite_top #(
     wire [7:0] rx_data,tx_data,image_data;
     wire rx_valid,framing_error,tx_valid,tx_ready,tx_busy,tx_done;
     wire image_write,core_start,core_abort,core_write_ready,core_done,core_error;
-    wire core_busy,outputs_valid,packet_busy,error_pulse;
     wire [9:0] image_address;
     wire [3:0] predicted_digit;
     wire signed [31:0] scores [0:9];
-    logic [24:0] heartbeat;
-    logic result_seen,error_seen;
 
     uart_rx #(.BAUD(UART_BAUD)) receiver (.clk(clk),.reset(reset),.rx(uart_rx),.data(rx_data),
         .data_valid(rx_valid),.framing_error(framing_error));
@@ -37,20 +34,12 @@ module de10_lite_top #(
         .image_write(image_write),.image_address(image_address),.image_data(image_data),
         .core_start(core_start),.core_abort(core_abort),.core_write_ready(core_write_ready),
         .core_done(core_done),.core_error(core_error),.predicted_digit(predicted_digit),
-        .scores(scores),.busy(packet_busy),.error_pulse(error_pulse));
+        .scores(scores),.busy(),.error_pulse());
     inference_core core (.clk(clk),.reset(reset || core_abort),.start(core_start),
         .write_en(image_write),.write_address(image_address),.write_data(image_data),
-        .write_ready(core_write_ready),.busy(core_busy),.done(core_done),.outputs_valid(outputs_valid),
+        .write_ready(core_write_ready),.busy(),.done(core_done),.outputs_valid(),
         .error(core_error),.predicted_digit(predicted_digit),.scores(scores));
 
-    // Retain visible success/error indicators until KEY0 or reconfiguration.
-    assign led={error_seen,result_seen,heartbeat[24]};
-    always_ff @(posedge clk) begin
-        if(reset) begin heartbeat<=0;result_seen<=0;error_seen<=0; end
-        else begin
-            heartbeat<=heartbeat+1'b1;
-            if(core_done) result_seen<=1;
-            if(error_pulse) error_seen<=1;
-        end
-    end
+    // Explicitly hold the unused indicator LEDs off.
+    assign led=3'b000;
 endmodule

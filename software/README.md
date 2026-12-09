@@ -327,7 +327,8 @@ score against the included golden scores, and prints communication-inclusive
 round-trip times. It does not require the local PyTorch model checkpoints or
 MNIST download. Weight and finishing manifests must identify the same checkpoint.
 Use `--images 1` for a first smoke test. The physical 16-image run passed on
-December 9, 2026: 160 exact scores and a mean 73.7 ms UART round trip.
+December 9, 2026: 160 exact scores. The latest run after removing optional board
+LED diagnostics averaged 74.6 ms for the UART round trip.
 
 The protocol is fixed-size, CRC-protected and stop-and-wait; see hardware/README.md
 for the byte layout, status codes and reset behavior. One client owns the serial

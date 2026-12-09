@@ -25,8 +25,8 @@ specific two-layer model and 8x8 configuration.
   on COM3 at 115200 baud (8N1).
 - The main `de10_lite_top.sv` now connects UART packets to automatic inference.
   All ten scores for each of 16 real MNIST images matched the reference on the
-  physical FPGA (160 exact scores). UART round trip averaged 73.7 ms at 115200 baud.
-- The complete board design meets 50 MHz timing: 10,037 logic elements, 128
+  physical FPGA (160 exact scores). Latest UART round trip averaged 74.6 ms at 115200 baud.
+- The complete board design meets 50 MHz timing: 9,996 logic elements, 128
   embedded 9-bit multiplier elements, and 82 M9Ks. Connecting live drawings to
   this hardware client remains the next software milestone.
 
