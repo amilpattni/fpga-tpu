@@ -142,9 +142,9 @@ come from tables 3-2, 3-3, 3-5 and figure 3-18/table 3-7 of the
 [Terasic DE10-Lite manual](https://digsys.upc.edu/csd/chips/Terasic/DE10-Lite_User_Manual.pdf).
 
 Choose revision **de10_lite_uart_echo** and Start Compilation in the existing
-Quartus project. `constraints/de10_lite_uart_echo_pins.qsf` sets real pins, 3.3 V
+Quartus project. `constraints/de10_lite_pins.qsf` sets real pins, 3.3 V
 interfaces, a UART RX pull-up, and explicit output drive strength.
-`constraints/de10_lite_uart_echo.sdc` times the 50 MHz logic, excludes only the
+`constraints/de10_lite.sdc` times the 50 MHz logic, excludes only the
 asynchronous RX/reset entry paths, and bounds register-to-UART/LED-pin delays
 to 0..20 ns. These outputs have asynchronous observers, not an external 50 MHz
 capture clock. There are no virtual pins in this revision. Unused device pins
@@ -189,6 +189,84 @@ using `test_uart_adapter.ps1 -Port COM3 -FpgaEcho`, with the user-confirmed
 separate TX/RX/GND wiring and echo image loaded. This verifies serial byte
 transfer through the programmed FPGA; it does not yet verify inference on the
 physical board. Image request/score response integration is the next milestone.
+
+## Main UART inference design
+
+`rtl/de10_lite_top.sv` is the main physical board top. It connects the UART RX/TX
+byte interfaces to `rtl/uart_inference_controller.sv` and the unchanged
+`inference_core.sv`. The controller writes image bytes into core RAM, starts only
+a complete CRC-checked image, waits for core completion, and serializes scores.
+No inference results come from the PC or testbench in this design.
+
+Select Quartus revision **de10_lite**, compile, and program the temporary
+`build/quartus/de10_lite/de10_lite.sof`. The main and diagnostic echo revisions
+share `constraints/de10_lite_pins.qsf` and `constraints/de10_lite.sdc`;
+these replace the earlier echo-specific constraint filenames. GPIO wiring,
+50 MHz clock, KEY0 reset, and voltage levels are unchanged. In main mode LEDR0
+is the heartbeat, LEDR1 stays on after an inference completes, and LEDR2 stays
+on after a packet/framing/core error. KEY0 clears the diagnostic state. Power
+loss requires loading the .sof again; configuration flash is not modified.
+
+### Version-1 stop-and-wait packets
+
+UART remains 115200 baud, 8N1, no flow control. Send exactly one request, wait for
+the complete response, then send the next. No requests are pipelined. Bytes
+received during inference/response are ignored; image writes occur only in the
+pixel-receive state. There is no acknowledgement between each image byte.
+
+| Request field | Bytes | Encoding |
+| --- | ---: | --- |
+| Magic | 2 | ASCII `IM` |
+| Version | 1 | `01` |
+| Request ID | 1 | Caller-selected byte, echoed in response |
+| Image | 784 | uint8 pixels, row-major, 28x28 |
+| CRC | 2 | CRC-16/CCITT-FALSE, high byte first, over version + ID + image |
+
+| Response field | Bytes | Encoding |
+| --- | ---: | --- |
+| Magic | 2 | ASCII `RS` |
+| Version | 1 | `01` |
+| Request ID | 1 | Echoed request ID |
+| Status | 1 | 0 success, 1 version, 2 CRC, 3 framing, 4 receive timeout, 5 core/watchdog error |
+| Predicted digit | 1 | 0..9 on success, `FF` on error |
+| Scores | 40 | Ten signed int32 words, little-endian; zeros on error |
+| CRC | 2 | High byte first, over version through scores |
+
+Requests are 790 bytes and responses 48 bytes. CRC uses polynomial 0x1021,
+initial 0xFFFF, no final XOR (standard `123456789` check value 0x29B1).
+There is no end-marker ambiguity with arbitrary image bytes: the receiver counts
+exactly 784 pixels. A bad CRC cannot trigger inference. Receive gaps of 100 ms
+abort incomplete frames. Malformed versions/framing errors drain input until a
+100 ms quiet interval before returning an error. A 10 ms inference watchdog
+resets only the core before returning a core-error response if progress stops.
+This watchdog exceeds the ordinary 24.02 us core latency. Partial RAM contents
+are safe because every later successful request overwrites all 784 pixels.
+
+### Verification and physical result
+
+`scripts/test_uart_inference.ps1` runs the essential decoded-byte integration
+test, `tb/tb_uart_inference.sv`. It uses the real controller, memories and 8x8 core,
+with a backpressured TX-byte sink, and passed 19 good predictions / 190 exact
+scores. Tests also reject bad CRCs, versions, framing errors and incomplete
+images without launching inference; they check reset during image reception
+and recovery from an intentionally stalled core. A local serial-bit board-top
+test additionally passed one full 790-byte request and 48-byte response using
+accelerated UART bits; that exploratory test remains under ignored build/.
+The standalone UART bit-level tests remain available separately.
+
+Full Quartus compilation passed at 50 MHz: 10,037/49,760 logic elements (20%),
+128/288 embedded 9-bit multipliers (44%), 82/182 M9Ks (45%), no unconstrained
+paths, two recognized synchronizer chains, and no critical warnings. Worst
+internal setup slack was +6.926 ns; worst hold slack +0.089 ns. The 50 warnings
+are existing unused ROM write-port tie-offs and the two tool/interface notices.
+
+On December 9, 2026 the main .sof was loaded through USB-Blaster into JTAG
+device 0x031050DD. `python -m software.test_fpga --port COM3` passed all 16 real
+MNIST fixture images with **all 160 scores exactly matching the Python reference**
+and matching argmax predictions. Mean PC/UART round trip was **73.7 ms**.
+The inference core's 1,201-cycle / 24.02 us computation is distinct from that
+communication-inclusive round trip; no direct hardware latency counter is
+returned by this protocol yet. Live drawing-app integration is the next step.
 
 ## Project organization
 

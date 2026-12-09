@@ -6,8 +6,8 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/uart_tx.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/de10_lite_uart_echo.sv
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY ../build/quartus/de10_lite_uart_echo
 set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS INPUT TRI-STATED"
-set_global_assignment -name SDC_FILE ../constraints/de10_lite_uart_echo.sdc
-source ../constraints/de10_lite_uart_echo_pins.qsf
+set_global_assignment -name SDC_FILE ../constraints/de10_lite.sdc
+source ../constraints/de10_lite_pins.qsf
 
 set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
 set_global_assignment -name RESERVE_ALL_UNUSED_PINS_NO_OUTPUT_GND "AS INPUT TRI-STATED"

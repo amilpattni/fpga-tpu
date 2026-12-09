@@ -1,0 +1,25 @@
+# Physical-pin programming target, with a volatile .sof for initial board testing.
+source common.qsf
+set_global_assignment -name TOP_LEVEL_ENTITY de10_lite_top
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/uart_rx.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/uart_tx.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/de10_lite_top.sv
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY ../build/quartus/de10_lite
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS "AS INPUT TRI-STATED"
+set_global_assignment -name SDC_FILE ../constraints/de10_lite.sdc
+source ../constraints/de10_lite_pins.qsf
+
+set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS_NO_OUTPUT_GND "AS INPUT TRI-STATED"
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/pe.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/systolic_array.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/input_buffer.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/hidden_buffer.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/rom.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/stream_feeder.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/result_collector.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/layer_finish.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/inference_core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/uart_inference_controller.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../mem/weights_8x8/weight_roms.sv
+set_global_assignment -name INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE WITH ERAM"

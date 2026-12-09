@@ -23,8 +23,12 @@ specific two-layer model and 8x8 configuration.
 - UART RX/TX and echo integration pass simulation and Quartus checks. The board
   echo image was programmed and all 768 physical PC-to-FPGA echo bytes matched
   on COM3 at 115200 baud (8N1).
-- Image/result packet handling, drawing-app communication with the FPGA, and
-  physical-board inference verification remain to be completed.
+- The main `de10_lite_top.sv` now connects UART packets to automatic inference.
+  All ten scores for each of 16 real MNIST images matched the reference on the
+  physical FPGA (160 exact scores). UART round trip averaged 73.7 ms at 115200 baud.
+- The complete board design meets 50 MHz timing: 10,037 logic elements, 128
+  embedded 9-bit multiplier elements, and 82 M9Ks. Connecting live drawings to
+  this hardware client remains the next software milestone.
 
 ## Project map
 
@@ -41,10 +45,18 @@ specific two-layer model and 8x8 configuration.
 
 ## Inspect the hardware
 
-Open `hardware/quartus/fpga_tpu.qpf` in Quartus Prime Lite with MAX 10 support,
-select revision **inference_check**, and run **Start Compilation**.
-This uses virtual interface pins for checking the core; it is not yet a
-board-programming target. Generated reports remain under `hardware/build/`.
+Open `hardware/quartus/fpga_tpu.qpf` in Quartus Prime Lite with MAX 10 support.
+Use **inference_check** to inspect the standalone core with virtual pins, or
+**de10_lite** for the complete real-pin UART inference design. Program the latter's
+`hardware/build/quartus/de10_lite/de10_lite.sof` through USB-Blaster for temporary
+board configuration. See the hardware guide for wiring and protocol details.
+Generated reports remain under `hardware/build/`.
+
+With the full image programmed and the UART wiring connected:
+
+```powershell
+.\.venv\Scripts\python.exe -m software.test_fpga --port COM3
+```
 
 ## Interactive architecture walkthrough
 

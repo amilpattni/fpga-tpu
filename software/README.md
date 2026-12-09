@@ -299,3 +299,39 @@ To repeat or change sampling:
 `--fpga-cycles` and `--fpga-mhz` override the comparison assumptions. Update them
 from verified RTL cycle counts and achieved timing when changing the hardware;
 changing these options does not change the actual FPGA design.
+
+## Physical FPGA client
+
+`fpga.py` provides `FpgaPredictor(port='COM3')` with the same uint8[784] input
+and signed int32[10] score output as integer software inference. It returns the
+hardware scores and exposes the returned prediction as `last_digit`. Weights,
+biases, rescaling and layer control all run on the FPGA. The PC performs packet
+encoding/CRC validation and checks that hardware argmax agrees with its scores.
+This does not yet add a new mode to the drawing GUI.
+
+The client uses [pySerial 3.5](https://pypi.org/project/pyserial/), pinned in
+requirements.txt. Install into the existing environment if needed:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --index-url https://pypi.org/simple pyserial==3.5
+```
+
+With the `de10_lite` .sof loaded and UART wiring connected, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m software.test_fpga --port COM3
+```
+
+This sends the included 16 real-image hardware fixtures, checks every returned
+score against the included golden scores, and prints communication-inclusive
+round-trip times. It does not require the local PyTorch model checkpoints or
+MNIST download. Weight and finishing manifests must identify the same checkpoint.
+Use `--images 1` for a first smoke test. The physical 16-image run passed on
+December 9, 2026: 160 exact scores and a mean 73.7 ms UART round trip.
+
+The protocol is fixed-size, CRC-protected and stop-and-wait; see hardware/README.md
+for the byte layout, status codes and reset behavior. One client owns the serial
+port at a time. Close other serial programs. A response timeout, corrupt packet,
+or error status closes the client instead of silently retrying into an incomplete
+transaction; reset/re-establish the link before retrying. KEY0 or FPGA power loss
+aborts a transaction; power loss also requires reloading the temporary .sof.
