@@ -19,6 +19,17 @@ torchvision, and pySerial versions. Pillow is installed with torchvision.
 
 ## Draw and predict
 
+On Windows, double-click **Start Drawing App.cmd** in the repository root, or
+the **FPGA TPU Drawing** desktop shortcut on the current PC. The launcher uses
+the project's `.venv`, starts FPGA mode on COM3, and opens no persistent console.
+It does not compile or program the FPGA; follow the
+[Quartus walkthrough](../hardware/docs/quartus-walkthrough.md) first. The shortcut
+points to this checkout, so recreate it if you move the repository. On another
+PC, right-click the launcher and choose **Show more options → Send to → Desktop
+(create shortcut)**, or use the Windows shortcut wizard.
+
+The launcher is equivalent to this command:
+
 With the [board programmed and wired](../hardware/README.md):
 
 ```powershell
@@ -51,6 +62,8 @@ CPU floating-point mode needs `artifacts/mnist-float.pt`; CPU integer mode needs
 `artifacts/mnist-integer.pt`. FPGA-only startup needs neither: the board contains
 the model, and its display scale comes from the included finishing manifest.
 Use `--checkpoint`, `--integer-checkpoint`, and `--port` to override local defaults.
+Arguments passed to `Start Drawing App.cmd` are forwarded to the app; for example,
+`"Start Drawing App.cmd" --port COM4` overrides its default COM3 when run from Command Prompt.
 
 Preprocessing crops the ink, fits it within 20×20 pixels while preserving its
 proportions, then centres its brightness on a 28×28 black image. Blank drawings

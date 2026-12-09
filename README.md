@@ -40,9 +40,12 @@ of the time you wait after clicking Predict. Physical-board checks passed all
 ## Try it
 
 1. Set up Python using the [software guide](software/README.md#setup).
-2. Compile and program the board using the [hardware guide](hardware/README.md#build-and-program).
+2. Compile and program the board using the [Quartus walkthrough](hardware/docs/quartus-walkthrough.md).
 3. Connect the UART adapter using the [wiring guide](hardware/docs/board-guide.md).
-4. From the repository root, run:
+4. Double-click **Start Drawing App.cmd** in the repository root. On the current
+   PC, the **FPGA TPU Drawing** desktop shortcut runs the same launcher.
+
+The equivalent command is:
 
 ```powershell
 .\.venv\Scripts\python.exe -m software.draw --fpga --port COM3

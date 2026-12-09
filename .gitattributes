@@ -1,3 +1,4 @@
+*.cmd text eol=crlf
 # Keep the interactive architecture documentation out of GitHub language statistics.
 hardware/docs/*.html linguist-documentation=true
 # Model data and generated ROM wiring are required build inputs, not handwritten code.

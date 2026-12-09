@@ -6,6 +6,8 @@ It targets the DE10-Lite's MAX 10 10M50DAF484C7G at 50 MHz.
 
 ## Build and program
 
+For a guided first run, follow the [step-by-step Quartus walkthrough](docs/quartus-walkthrough.md).
+
 Use **Quartus Prime Lite 25.1** with MAX 10 device support, the toolchain used to
 verify this design. Open `hardware/quartus/fpga_tpu.qpf`.
 
