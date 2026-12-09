@@ -5,6 +5,8 @@
 - Reuse the existing .venv environment.
 - Handle software implementation and routine setup with simple, readable code and minimal abstractions.
 - Work one small milestone at a time. Explain it briefly, implement and verify it, then explain the result and how to try it.
+- After completing and checking repo-worthy changes, commit and push them to GitHub as part of the task without asking again. Keep datasets, local checkpoints, temporary files, and generated build outputs excluded. Report any push failure explicitly.
+- Keep the hardware at 50 MHz while completing and verifying the full hardware setup. Revisit faster clocks after that milestone.
 - Use 8x8 for future hardware simulation and Quartus checks. Keep the RTL parameterized, but do not routinely repeat 4x4 or 5x3 checks unless the user requests them.
 - Prefer simple, clear RTL and real synthesizable storage/control for the complete design; use testbenches to drive external inputs and verify results. Save the detailed walkthrough of all SV files for the end.
 - Preserve the interactive inference-core explorer as a reference for explanations and future improvements. Its location and trace regeneration commands are documented in hardware/README.md. Keep its cycle behavior consistent with verified RTL when updating it.
