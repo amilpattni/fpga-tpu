@@ -28,6 +28,7 @@ DATE = "20:26:38  December 08, 2026"
 
 # Revisions
 
+PROJECT_REVISION = "de10_lite_uart_echo"
 PROJECT_REVISION = "uart_check"
 PROJECT_REVISION = "inference_check"
 PROJECT_REVISION = "finish_check"

@@ -6,6 +6,7 @@
 - Handle software implementation and routine setup with simple, readable code and minimal abstractions.
 - Work one small milestone at a time. Explain it briefly, implement and verify it, then explain the result and how to try it.
 - After completing and checking repo-worthy changes, commit and push them to GitHub as part of the task without asking again. Keep datasets, local checkpoints, temporary files, and generated build outputs excluded. Report any push failure explicitly.
+- Curate GitHub updates around the main RTL, software, required project settings, and useful documentation. Keep one-off exploratory/debug checks and generated traces local rather than publishing every extra check. Retain essential project tests, and do not delete previously published files without a reason within the requested task.
 - Keep the hardware at 50 MHz while completing and verifying the full hardware setup. Revisit faster clocks after that milestone.
 - Use 8x8 for future hardware simulation and Quartus checks. Keep the RTL parameterized, but do not routinely repeat 4x4 or 5x3 checks unless the user requests them.
 - Prefer simple, clear RTL and real synthesizable storage/control for the complete design; use testbenches to drive external inputs and verify results. Save the detailed walkthrough of all SV files for the end.

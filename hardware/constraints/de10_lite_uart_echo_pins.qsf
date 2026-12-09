@@ -1,0 +1,16 @@
+# DE10-Lite manual: clock table 3-2, KEY table 3-3, LED table 3-5, JP1 table 3-7.
+set_location_assignment PIN_P11 -to clk
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
+set_location_assignment PIN_B8 -to key0_n
+set_instance_assignment -name IO_STANDARD "3.3 V SCHMITT TRIGGER" -to key0_n
+set_location_assignment PIN_V10 -to uart_rx
+set_location_assignment PIN_W10 -to uart_tx
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to uart_rx
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to uart_tx
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to uart_tx
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to uart_rx
+set_location_assignment PIN_A8 -to "led[0]"
+set_location_assignment PIN_A9 -to "led[1]"
+set_location_assignment PIN_A10 -to "led[2]"
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to "led[*]"
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to "led[*]"

@@ -115,10 +115,78 @@ unconstrained paths or critical warnings. Only the familiar LogicLock-license
 and MAX 10 3.3 V interface notices remain. Reports are under
 `build/quartus/uart_check/`.
 
-The next checkpoint is a board-level echo top with GPIO assignments and reset
-conditioning, followed by a physical PC-to-FPGA echo test. Inference integration
-and image request/score response packets follow that checkpoint. No physical
-FPGA UART communication has been verified yet.
+### Physical DE10-Lite UART echo
+
+`rtl/de10_lite_uart_echo.sv` is the board programming top. It instantiates RX/TX
+directly, echoes bytes through one pending register, and provides diagnostic LEDs.
+KEY0 asserts reset asynchronously; three registers release reset synchronously.
+Their initialized reset state also resets the UART after configuration without
+requiring an initial button press. The heartbeat uses the existing 50 MHz clock.
+
+| Board signal | FPGA pin | Physical connection / role |
+| --- | --- | --- |
+| clk | P11 | Onboard MAX10_CLK1_50 |
+| key0_n | B8 | KEY0 reset button, active low |
+| uart_rx | V10 | JP1 pin 1, GPIO 0; cable WHITE TX |
+| uart_tx | W10 | JP1 pin 2, GPIO 1; cable GREEN RX |
+| Ground | Not an FPGA I/O | JP1 pin 12; cable BLACK GND |
+| led[0] | A8 | LEDR0 heartbeat |
+| led[1] | A9 | LEDR1 stays on after any valid received byte |
+| led[2] | A10 | LEDR2 stays on after framing error or pending-byte overrun |
+
+The cable's RED 5 V lead stays disconnected and insulated. Remove the cable-only
+white/green jumper. Confirm the marked JP1 pin-1 end before counting pins; do not
+infer header orientation from an assumed top/bottom. JP1 pin 11 is 5 V, adjacent
+to pin 12 GND. Disconnect both USB cables while changing wiring. Pin assignments
+come from tables 3-2, 3-3, 3-5 and figure 3-18/table 3-7 of the
+[Terasic DE10-Lite manual](https://digsys.upc.edu/csd/chips/Terasic/DE10-Lite_User_Manual.pdf).
+
+Choose revision **de10_lite_uart_echo** and Start Compilation in the existing
+Quartus project. `constraints/de10_lite_uart_echo_pins.qsf` sets real pins, 3.3 V
+interfaces, a UART RX pull-up, and explicit output drive strength.
+`constraints/de10_lite_uart_echo.sdc` times the 50 MHz logic, excludes only the
+asynchronous RX/reset entry paths, and bounds register-to-UART/LED-pin delays
+to 0..20 ns. These outputs have asynchronous observers, not an external 50 MHz
+capture clock. There are no virtual pins in this revision. Unused device pins
+are reserved as tri-stated inputs.
+
+Full compilation passed: 152 logic elements, 100 registers, no RAM, no DSPs,
+zero unconstrained paths, two recognized synchronizer chains, no critical
+warnings. The only warnings are the familiar LogicLock and 3.3 V interface
+notices. A local board-top simulation checked configuration-time reset,
+heartbeat, 17 echo bytes, traffic/error LEDs, KEY0 reset and recovery; that
+one-off debug test stays under ignored build/ rather than in the main source tree.
+
+To program through the board's onboard USB-Blaster:
+
+1. Tools > Programmer > Hardware Setup: select USB-Blaster [USB-0], mode JTAG.
+2. Auto Detect and choose 10M50DA if prompted.
+3. Assign `build/quartus/de10_lite_uart_echo/de10_lite_uart_echo.sof` to that device.
+4. Check Program/Configure and click Start; wait for 100% Successful.
+5. Check LEDR0 blinks and LEDR1/2 are off. KEY0 clears diagnostic status.
+
+Use the **.sof**, not a flash .pof. This is temporary configuration: power loss
+restores the image in flash. If powering down to wire the header, reload the echo
+.sof after reconnecting power and before running the serial test.
+
+After confirming UART wiring and reloading the echo image, run:
+
+```powershell
+./hardware/scripts/test_uart_adapter.ps1 -Port COM3 -FpgaEcho
+```
+
+The same 768-byte comparison now tests PC -> cable TX -> FPGA RX -> FPGA TX ->
+cable RX -> PC. The `-FpgaEcho` flag changes diagnostics to board-echo mode;
+it does not program the device. Keep the cable TX/RX jumper removed so a pass
+cannot come from bypassing the board. Expected LEDs after a successful test:
+LEDR0 blinking, LEDR1 on, LEDR2 off.
+
+On December 9, 2026 the user successfully detected 10M50DA in Quartus Programmer
+and loaded the echo image, reporting LEDR0 blinking and LEDR1/2 off. Board
+configuration/clock startup is therefore observed. Physical serial echo is not
+yet verified; use the diagnostic LEDs and byte counts to resolve any timeout.
+No inference calculation is included in this echo image. Image request/score
+response integration follows successful physical UART verification.
 
 ## Project organization
 

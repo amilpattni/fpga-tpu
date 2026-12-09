@@ -3,12 +3,13 @@ param(
     [ValidatePattern('^COM[0-9]+$')]
     [string]$Port,
     [ValidateRange(1200,3000000)]
-    [int]$Baud=115200
+    [int]$Baud=115200,
+    [switch]$FpgaEcho
 )
 
 $ErrorActionPreference='Stop'
 
-# Adapter-only test: join its TX and RX; leave power, ground and FPGA disconnected.
+# Default: adapter TX/RX jumper. FpgaEcho: separate TX/RX/GND links to the programmed board.
 $serial=[System.IO.Ports.SerialPort]::new(
     $Port,$Baud,[System.IO.Ports.Parity]::None,8,[System.IO.Ports.StopBits]::One)
 $serial.Handshake=[System.IO.Ports.Handshake]::None
@@ -37,7 +38,8 @@ try {
             while($count -lt $length) {
                 try {$count+=$serial.Read($received,$count,$length-$count)}
                 catch [System.TimeoutException] {
-                    throw "No complete echo on $Port. Check the white TX-to-green RX jumper and close other serial applications."
+                    $hint=if($FpgaEcho){'FPGA programming, TX/RX/GND wiring, released KEY0, and baud rate'}else{'white TX-to-green RX jumper'}
+                    throw "No complete echo on $Port (received $count of $length bytes in the block starting at $checked). Check the $hint and close other serial applications."
                 }
             }
             for($i=0;$i -lt $length;$i++) {
@@ -48,7 +50,8 @@ try {
             }
         }
     }
-    Write-Output "PASS: $checked bytes echoed exactly on $Port at $Baud baud (8 data bits, no parity, 1 stop bit)."
+    $mode=if($FpgaEcho){'FPGA UART echo'}else{'adapter loopback'}
+    Write-Output "PASS: $mode; $checked bytes echoed exactly on $Port at $Baud baud (8 data bits, no parity, 1 stop bit)."
 } finally {
     if($serial.IsOpen){$serial.Close()}
     $serial.Dispose()
