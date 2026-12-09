@@ -16,6 +16,29 @@ Purchased December 7, 2026 for this project.
 - Select the FPGA GPIO pins when preparing the board constraints and verify
   the supplied cable's labelled pinout before wiring.
 
+### Adapter arrival and first loopback
+
+The received package on December 9, 2026 identifies model **KJ-6883-1M** and
+confirms 3.3 V logic, a PL2303 chip, white TXD, green RXD, black GND, and red
+VCC 5 V. Windows enumerated the adapter as **COM3** (`ProlificSerial0`); the COM
+number can change on another computer or USB connection. Enumeration confirms
+driver detection, not yet correct serial data transfer.
+
+For an adapter-only loopback, keep the FPGA disconnected. Join white TX to green
+RX with a jumper, leave red and black separate, and close other serial programs.
+Run from the repository root, substituting the current adapter port if needed:
+
+```powershell
+./hardware/scripts/test_uart_adapter.ps1 -Port COM3
+```
+
+The script uses 115200 baud, 8 data bits, no parity, one stop bit and no flow
+control. It sends 768 bytes covering every byte value and alternating-bit
+patterns, checking returned bytes in small blocks. It closes the port on both
+success and failure. A successful loopback validates the cable/driver path;
+FPGA UART logic, GPIO wiring and real PC-to-FPGA communication remain separate
+milestones. Do not keep the TX-to-RX jumper in place for the later FPGA wiring.
+
 ## Project organization
 
 Use one shared RTL source tree for simulation, synthesis checks, and the board
