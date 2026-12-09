@@ -1,0 +1,17 @@
+# UART RX/TX integration with virtual signal pins; no board wiring yet.
+source common.qsf
+set_global_assignment -name TOP_LEVEL_ENTITY uart_echo_check_top
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/uart_rx.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/uart_tx.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../synth/uart_echo_check_top.sv
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY ../build/quartus/uart_check
+set_global_assignment -name SDC_FILE ../constraints/uart_check.sdc
+set_location_assignment PIN_P11 -to clk
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
+set_instance_assignment -name VIRTUAL_PIN ON -to reset
+set_instance_assignment -name VIRTUAL_PIN ON -to rx
+set_instance_assignment -name VIRTUAL_PIN ON -to tx
+set_instance_assignment -name VIRTUAL_PIN ON -to overrun
+set_instance_assignment -name VIRTUAL_PIN ON -to framing_error
+
+set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"

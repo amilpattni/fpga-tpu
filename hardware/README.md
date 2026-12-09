@@ -39,6 +39,87 @@ success and failure. A successful loopback validates the cable/driver path;
 FPGA UART logic, GPIO wiring and real PC-to-FPGA communication remain separate
 milestones. Do not keep the TX-to-RX jumper in place for the later FPGA wiring.
 
+The adapter-only test **passed on COM3 at 115200 baud** on December 9, 2026:
+all 768 bytes echoed exactly with the user-confirmed white-to-green jumper.
+The FPGA was not involved. Serial-port access from the assistant required
+execution outside the filesystem sandbox; the script itself does not require
+administrator privileges under normal Windows serial-port permissions.
+
+### UART byte modules and echo check
+
+`rtl/uart_rx.sv` and `rtl/uart_tx.sv` implement 8 data bits, no parity, one stop
+bit, LSB first, idle high, no flow control. CLOCK_HZ and BAUD are compile-time
+parameters. At the verified 50 MHz / 115200 setting, nearest-integer division
+gives 434 clocks per bit: approximately 115207 baud, +0.0064% from nominal.
+Other parameter combinations need their own baud/timing checks; no runtime
+baud selection, parity, or alternate word format is implemented.
+
+| Module/interface | Operation |
+| --- | --- |
+| RX `rx` | Asynchronous input passes through two synchronizer registers |
+| RX `data`, `data_valid` | Completed byte and one-clock valid pulse; later packet logic must consume it |
+| RX `framing_error` | One-clock pulse when the sampled stop bit is low; invalid byte is discarded |
+| TX `data`, `data_valid`, `data_ready` | Byte is latched only on a rising edge with both valid and ready high |
+| TX `tx`, `busy`, `done` | Serial waveform, frame activity, and one-clock frame-complete pulse |
+
+RX confirms a low start bit near its middle, samples each data bit at one-bit
+intervals, and checks the stop bit. Short false starts are rejected. After an
+invalid stop it waits for the line to return high, preventing repeated errors
+through a held-low break. It has no byte FIFO or ready input. At 115200 baud,
+future image reception has thousands of clock cycles per byte to perform a RAM
+write. The packet receiver must still check complete images and framing errors.
+
+TX holds each frame bit for exactly 434 clocks at the default setting. Data and
+valid should be held until accepted. Ready is high while idle and on the final
+clock of the stop bit, allowing an immediately following frame without an added
+idle cycle. Consequently ready can be high while busy on that final clock.
+Done reports the preceding frame's completion even when the next byte is
+accepted on the same edge. Reset aborts work; TX returns high, RX status clears.
+Reset is synchronous here; board-button conditioning belongs in the board top.
+
+`synth/uart_echo_check_top.sv` connects RX to TX with one pending-byte register.
+It echoes received bytes independently of inference. `overrun` stays high until
+reset if another byte arrives when the pending register cannot accept it.
+This is a bounded-buffer echo test, not an arbitrarily large serial FIFO;
+indefinitely receiving faster than transmitting eventually overruns it. The PC
+loopback script uses small 32-byte blocks and waits for the returned block.
+
+Run the simulations from the repository root:
+
+```powershell
+./hardware/scripts/test_uart.ps1
+```
+
+All three tests passed:
+
+- `tb_uart_rx.sv`: 322 valid bytes, including every byte value, continuous frames,
+  asynchronous edge alignment, +/-2% sender bit-period variation, false start,
+  invalid stop, held-low break, and reset/recovery.
+- `tb_uart_tx.sv`: every output bit checked against an independent elapsed-clock
+  reference; all byte values, uninterrupted frames, latched data, invalid busy
+  attempt, complete stop-bit duration, done and reset/recovery.
+- `tb_uart_echo.sv`: 256 continuous nominal-rate frames checked by an independent
+  serial decoder, then deliberate faster-source overload detection and reset recovery.
+
+In the existing Quartus project choose **uart_check** and Start Compilation.
+The top is the echo wrapper; signal pins are virtual and are not GPIO assignments.
+`constraints/uart_check.sdc` targets 50 MHz and excludes only the asynchronous
+RX input-to-first-synchronizer path from synchronous timing. The subsequent
+synchronizer stages and UART logic remain timed. Reset/output virtual-interface
+budgets retain the 0..2 ns assumptions used in earlier checks.
+
+Full compilation passed with 125 logic elements, 71 registers, zero multipliers,
+and zero memory blocks. Worst setup slack was +10.470 ns and worst hold slack
++0.148 ns. Quartus identified one two-register synchronizer chain, with no
+unconstrained paths or critical warnings. Only the familiar LogicLock-license
+and MAX 10 3.3 V interface notices remain. Reports are under
+`build/quartus/uart_check/`.
+
+The next checkpoint is a board-level echo top with GPIO assignments and reset
+conditioning, followed by a physical PC-to-FPGA echo test. Inference integration
+and image request/score response packets follow that checkpoint. No physical
+FPGA UART communication has been verified yet.
+
 ## Project organization
 
 Use one shared RTL source tree for simulation, synthesis checks, and the board
