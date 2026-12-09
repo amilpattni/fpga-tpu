@@ -20,6 +20,12 @@ from software.preprocessing import preprocess_drawing
 
 CANVAS_SIZE = 320
 BRUSH_WIDTH = 22
+BACKGROUND = "#11151c"
+FOREGROUND = "#e6edf3"
+MUTED = "#8b9bb0"
+CONTROL = "#202936"
+BORDER = "#344256"
+ACCENT = "#2dd4bf"
 
 
 class DrawingApp:
@@ -50,18 +56,51 @@ class DrawingApp:
         self.ink = ImageDraw.Draw(self.drawing)
         self.processed_image = None
         root.title("FPGA TPU — Digit drawing")
-        root.configure(bg="#f4f5f7")
+        root.configure(bg=BACKGROUND)
         root.resizable(False, False)
         style = ttk.Style(root)
         style.theme_use("clam")
-        style.configure("TButton", font=("Segoe UI", 11), padding=(16, 9))
-        style.configure("Score.Horizontal.TProgressbar", background="#087f79", troughcolor="#e7ebef")
+        style.configure(
+            "TButton", font=("Segoe UI", 11), padding=(16, 9),
+            background=CONTROL, foreground=FOREGROUND, bordercolor=BORDER,
+            lightcolor=CONTROL, darkcolor=CONTROL, focuscolor=ACCENT,
+        )
+        style.map(
+            "TButton",
+            background=[("disabled", BACKGROUND), ("pressed", "#18202c"), ("active", "#2b394c")],
+            foreground=[("disabled", MUTED)],
+            bordercolor=[("focus", ACCENT)],
+        )
+        style.configure(
+            "TCombobox", background=CONTROL, fieldbackground=CONTROL,
+            foreground=FOREGROUND, arrowcolor=FOREGROUND, bordercolor=BORDER,
+            lightcolor=CONTROL, darkcolor=CONTROL, insertcolor=FOREGROUND,
+            selectbackground=ACCENT, selectforeground=BACKGROUND,
+        )
+        style.map(
+            "TCombobox",
+            background=[("disabled", BACKGROUND), ("pressed", "#18202c"), ("active", "#2b394c")],
+            fieldbackground=[("disabled", BACKGROUND), ("readonly", CONTROL)],
+            foreground=[("disabled", MUTED), ("readonly", FOREGROUND)],
+            selectbackground=[("readonly", CONTROL)],
+            selectforeground=[("readonly", FOREGROUND)],
+            arrowcolor=[("disabled", MUTED)],
+            bordercolor=[("focus", ACCENT)],
+        )
+        root.option_add("*TCombobox*Listbox.background", CONTROL)
+        root.option_add("*TCombobox*Listbox.foreground", FOREGROUND)
+        root.option_add("*TCombobox*Listbox.selectBackground", ACCENT)
+        root.option_add("*TCombobox*Listbox.selectForeground", BACKGROUND)
+        style.configure(
+            "Score.Horizontal.TProgressbar", background=ACCENT,
+            troughcolor=CONTROL, bordercolor=CONTROL, lightcolor=ACCENT, darkcolor=ACCENT,
+        )
 
-        page = tk.Frame(root, bg="#f4f5f7", padx=28, pady=24)
+        page = tk.Frame(root, bg=BACKGROUND, padx=28, pady=24)
         page.pack()
         self.label(page, "Draw a digit", 25, bold=True).pack(anchor="w")
         self.label(page, "Draw 0–9 with the mouse, then click Predict.", 11).pack(anchor="w", pady=(4, 24))
-        mode_row = tk.Frame(page, bg="#f4f5f7")
+        mode_row = tk.Frame(page, bg=BACKGROUND)
         mode_row.pack(anchor="w", pady=(0, 16))
         self.label(mode_row, "Inference", 11).pack(side="left", padx=(0, 12))
         self.mode = tk.StringVar(root, value="FPGA" if fpga_mode else "Floating point")
@@ -71,7 +110,7 @@ class DrawingApp:
         )
         self.mode_selector.pack(side="left")
         self.mode_selector.bind("<<ComboboxSelected>>", self.change_mode)
-        self.connection_row = tk.Frame(page, bg="#f4f5f7")
+        self.connection_row = tk.Frame(page, bg=BACKGROUND)
         self.label(self.connection_row, "Port", 11).pack(side="left", padx=(0, 8))
         self.port = tk.StringVar(root, value=port)
         self.port_selector = ttk.Combobox(self.connection_row, textvariable=self.port, width=10)
@@ -82,10 +121,10 @@ class DrawingApp:
         self.connect_button.pack(side="left", padx=(0, 12))
         self.connection_status = self.label(self.connection_row, "Disconnected", 10)
         self.connection_status.pack(side="left")
-        content = tk.Frame(page, bg="#f4f5f7")
+        content = tk.Frame(page, bg=BACKGROUND)
         content.pack()
 
-        drawing_panel = tk.Frame(content, bg="#f4f5f7")
+        drawing_panel = tk.Frame(content, bg=BACKGROUND)
         drawing_panel.grid(row=0, column=0, sticky="n", padx=(0, 24))
         self.label(drawing_panel, "Your drawing", 12, bold=True).pack(anchor="w", pady=(0, 10))
         self.canvas = tk.Canvas(drawing_panel, width=CANVAS_SIZE, height=CANVAS_SIZE, bg="black", highlightthickness=0, cursor="crosshair")
@@ -93,14 +132,14 @@ class DrawingApp:
         self.canvas.bind("<ButtonPress-1>", self.start_stroke)
         self.canvas.bind("<B1-Motion>", self.continue_stroke)
         self.canvas.bind("<ButtonRelease-1>", self.end_stroke)
-        buttons = tk.Frame(drawing_panel, bg="#f4f5f7")
+        buttons = tk.Frame(drawing_panel, bg=BACKGROUND)
         buttons.pack(fill="x", pady=(12, 0))
         self.predict_button = ttk.Button(buttons, text="Predict", command=self.predict, state="disabled")
         self.predict_button.pack(side="left")
         self.clear_button = ttk.Button(buttons, text="Clear", command=self.clear)
         self.clear_button.pack(side="right")
 
-        input_panel = tk.Frame(content, bg="#f4f5f7")
+        input_panel = tk.Frame(content, bg=BACKGROUND)
         input_panel.grid(row=0, column=1, sticky="n", padx=(0, 28))
         self.label(input_panel, "Model input", 12, bold=True).pack(anchor="w", pady=(0, 10))
         self.preview = tk.Label(input_panel, bg="black", borderwidth=0, padx=0, pady=0)
@@ -109,19 +148,19 @@ class DrawingApp:
         self.input_description = self.label(input_panel, "784 values, scaled to 0–1", 10)
         self.input_description.pack(anchor="w")
 
-        result_panel = tk.Frame(content, bg="#f4f5f7")
+        result_panel = tk.Frame(content, bg=BACKGROUND)
         result_panel.grid(row=0, column=2, sticky="n")
         self.label(result_panel, "Prediction", 12, bold=True).pack(anchor="w")
         self.prediction = self.label(result_panel, "—", 54, bold=True)
         self.prediction.pack(anchor="w")
         self.label(result_panel, "Digit scores (softmax)", 10).pack(anchor="w", pady=(0, 4))
         score_help = self.label(result_panel, "Higher means a stronger preference.", 9)
-        score_help.configure(wraplength=190, justify="left")
+        score_help.configure(wraplength=190, justify="left", fg=MUTED)
         score_help.pack(anchor="w", pady=(0, 8))
         self.score_bars = []
         self.score_labels = []
         for digit in range(10):
-            row = tk.Frame(result_panel, bg="#f4f5f7")
+            row = tk.Frame(result_panel, bg=BACKGROUND)
             row.pack(fill="x", pady=2)
             self.label(row, str(digit), 10).pack(side="left", padx=(0, 8))
             bar = ttk.Progressbar(row, maximum=100, length=100, style="Score.Horizontal.TProgressbar")
@@ -135,6 +174,7 @@ class DrawingApp:
         self.status = self.label(page, "Draw a digit to begin.", 11)
         self.status.pack(anchor="w", pady=(22, 6))
         self.backend_description = self.label(page, "CPU floating-point model · 784 → 64 → 10", 10)
+        self.backend_description.configure(fg=MUTED)
         self.backend_description.pack(anchor="w")
         self.set_preview(Image.new("L", (28, 28)))
         self.content = content
@@ -273,7 +313,7 @@ class DrawingApp:
 
     @staticmethod
     def label(parent, text: str, size: int, bold: bool = False) -> tk.Label:
-        return tk.Label(parent, text=text, font=("Segoe UI", size, "bold" if bold else "normal"), bg="#f4f5f7", fg="#192b3a")
+        return tk.Label(parent, text=text, font=("Segoe UI", size, "bold" if bold else "normal"), bg=BACKGROUND, fg=FOREGROUND)
 
     def set_preview(self, image: Image.Image) -> None:
         self.preview_photo = ImageTk.PhotoImage(image.resize((168, 168), Image.Resampling.NEAREST))
