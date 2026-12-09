@@ -20,10 +20,11 @@ specific two-layer model and 8x8 configuration.
   128 embedded 9-bit multiplier elements, and 82 of 182 M9K memory blocks.
 - Simulated inference latency: **1,201 cycles / 24.02 us at 50 MHz**, excluding
   image loading and communication.
-- UART RX/TX and echo integration pass simulation and Quartus checks; the USB
-  adapter's cable-only loopback passed on COM3 at 115200 baud.
-- Physical FPGA board bring-up/UART echo, image/result packet handling, and
-  drawing-app communication with the FPGA remain to be implemented and verified.
+- UART RX/TX and echo integration pass simulation and Quartus checks. The board
+  echo image was programmed and all 768 physical PC-to-FPGA echo bytes matched
+  on COM3 at 115200 baud (8N1).
+- Image/result packet handling, drawing-app communication with the FPGA, and
+  physical-board inference verification remain to be completed.
 
 ## Project map
 

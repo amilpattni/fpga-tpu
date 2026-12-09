@@ -183,10 +183,12 @@ LEDR0 blinking, LEDR1 on, LEDR2 off.
 
 On December 9, 2026 the user successfully detected 10M50DA in Quartus Programmer
 and loaded the echo image, reporting LEDR0 blinking and LEDR1/2 off. Board
-configuration/clock startup is therefore observed. Physical serial echo is not
-yet verified; use the diagnostic LEDs and byte counts to resolve any timeout.
-No inference calculation is included in this echo image. Image request/score
-response integration follows successful physical UART verification.
+configuration/clock startup is therefore observed. The physical PC-to-FPGA UART
+echo subsequently **passed on COM3 at 115200 baud (8N1): all 768 bytes matched**
+using `test_uart_adapter.ps1 -Port COM3 -FpgaEcho`, with the user-confirmed
+separate TX/RX/GND wiring and echo image loaded. This verifies serial byte
+transfer through the programmed FPGA; it does not yet verify inference on the
+physical board. Image request/score response integration is the next milestone.
 
 ## Project organization
 
