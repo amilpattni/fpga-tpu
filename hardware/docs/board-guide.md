@@ -25,7 +25,7 @@ The current Windows port is COM3, which can differ on another PC or USB port.
 Use **115200 baud, 8 data bits, no parity, one stop bit, no flow control**.
 At 50 MHz the UART uses 434 clock cycles per bit.
 
-Compile/program revision `de10_lite` as described in the [hardware guide](../README.md).
+Compile/program revision `full_system` as described in the [hardware guide](../README.md).
 The main design holds LEDR0–2 off. KEY0 resets it. Reload the `.sof` after power
 loss; programming this temporary image does not update configuration flash.
 

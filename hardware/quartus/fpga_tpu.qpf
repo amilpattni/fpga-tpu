@@ -28,5 +28,5 @@ DATE = "20:26:38  December 08, 2026"
 
 # Revisions
 
-PROJECT_REVISION = "de10_lite"
-PROJECT_REVISION = "inference_check"
+PROJECT_REVISION = "full_system"
+PROJECT_REVISION = "standalone_core"

@@ -26,12 +26,12 @@ Keep the project folders together so their relative paths work.
 
 ## 2. Select the complete board design
 
-Open **Project → Revisions** and make **de10_lite** the current revision.
+Open **Project → Revisions** and make **full_system** the current revision.
 
 | Setting | Expected value | Where it comes from |
 | --- | --- | --- |
-| Revision | `de10_lite` | `fpga_tpu.qpf` |
-| Top-level entity | `de10_lite_top` | `de10_lite.qsf` |
+| Revision | `full_system` | `fpga_tpu.qpf` |
+| Top-level entity | `de10_lite_top` | `full_system.qsf` |
 | Device | `10M50DAF484C7G`, MAX 10 | `common.qsf` |
 | Physical pins | Clock, KEY0, UART RX/TX, LEDR0–2 | `constraints/de10_lite_pins.qsf` |
 | Timing | 50 MHz clock, 20 ns period | `constraints/de10_lite.sdc` |
@@ -44,8 +44,8 @@ complete inference core. The settings already include its supporting modules and
 the generated 8×8 weight ROM wiring. Weights and biases are included in the repo;
 compilation does not need Python, MNIST downloads, or local training checkpoints.
 
-The other revision, **inference_check**, checks the calculation core using
-virtual I/O pins. Use **de10_lite** when you intend to program the board.
+The other revision, **standalone_core**, checks the calculation core using
+virtual I/O pins. Use **full_system** when you intend to program the board.
 
 ## 3. Compile
 
@@ -62,10 +62,10 @@ finish successfully. Analysis & Synthesis alone is not the full build.
 The project writes generated files under:
 
 ```text
-hardware/build/quartus/de10_lite/
+hardware/build/quartus/full_system/
 ```
 
-The programming file you want is **de10_lite.sof**. Quartus creates it during
+The programming file you want is **full_system.sof**. Quartus creates it during
 the build; it is intentionally excluded from GitHub.
 
 ## 4. Check the reports
@@ -114,7 +114,7 @@ images and predictions; it cannot replace USB-Blaster for this programming step.
    entry to assign:
 
    ```text
-   hardware/build/quartus/de10_lite/de10_lite.sof
+   hardware/build/quartus/full_system/full_system.sof
    ```
 
 2. Check **Program/Configure** for that row.
@@ -122,7 +122,10 @@ images and predictions; it cannot replace USB-Blaster for this programming step.
 
 There should be one FPGA in this board's chain. If a file is already assigned,
 replace it on that row rather than adding a second copy of the device. Choose
-the `.sof` for `de10_lite`, not a file from an older diagnostic build.
+the `.sof` for `full_system`, not a file from an older diagnostic build.
+
+If an older Programmer chain file is open, assign the new `full_system.sof`
+to its FPGA row. The previous revision's saved chain points to the old filename.
 
 The main design keeps LEDR0–2 off, so blinking LEDs are not the success indicator.
 Use the Programmer result and a successful prediction to verify it.
@@ -157,7 +160,7 @@ loss if the hardware design has not changed; recompiling every power-up is unnec
 
 - **USB-Blaster missing:** check board power, its programming USB cable, Hardware
   Setup, and USB-Blaster driver installation.
-- **No .sof:** confirm the selected revision is `de10_lite` and full compilation
+- **No .sof:** confirm the selected revision is `full_system` and full compilation
   succeeded. Look in that revision's output folder.
 - **COM3 cannot open:** close other serial programs, check the UART adapter is
   plugged in, refresh the port list, and select its actual COM port.

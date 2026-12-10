@@ -14,5 +14,6 @@
 - Preserve the interactive inference-core explorer as a reference for explanations and future improvements. Its location and trace regeneration commands are documented in hardware/README.md. Keep its cycle behavior consistent with verified RTL when updating it.
 - Keep the user involved in hardware and tool setup. Before creating or changing those files, explain the proposed filenames, each file's role, and important settings or assumptions. Introduce new Quartus concepts in plain language and keep changes small enough to review together.
 - Bring meaningful design choices to the user with a clear explanation before proceeding.
+- Keep explanations brief. Use full_system and standalone_core for the two active Quartus revisions; keep generated outputs separate from source/settings and historical checks under ignored hardware/build/previous_checks/.
 - Maintain the working 784 → 64 → 10 model, integer reference, and complete 8x8 FPGA design. Verify changes against the exact integer arithmetic before updating the baseline.
 - Keep downloaded datasets and temporary files out of Git.

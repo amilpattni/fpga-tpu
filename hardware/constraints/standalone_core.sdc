@@ -1,4 +1,4 @@
-# 50 MHz standalone inference-core check with virtual-port delay assumptions.
+# 50 MHz standalone inference core with virtual-port delay assumptions.
 create_clock -name core_clk -period 20.000 [get_ports clk]
 derive_clock_uncertainty
 set data_inputs [remove_from_collection [all_inputs] [get_ports clk]]

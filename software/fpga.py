@@ -20,7 +20,7 @@ def request_packet(pixels: bytes, request_id: int) -> bytes:
 
 def decode_response(packet: bytes, request_id: int) -> tuple[torch.Tensor,int]:
     if len(packet)!=48 or packet[:2]!=b'RS':
-        raise RuntimeError('Unexpected FPGA response. Load the de10_lite inference .sof, not the echo image.')
+        raise RuntimeError('Unexpected FPGA response. Load hardware/build/quartus/full_system/full_system.sof.')
     if binascii.crc_hqx(packet[2:46],0xFFFF)!=int.from_bytes(packet[46:],'big'):
         raise RuntimeError('FPGA response CRC mismatch.')
     if packet[2]!=1 or packet[3]!=request_id:

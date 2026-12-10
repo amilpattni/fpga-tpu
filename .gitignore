@@ -38,6 +38,7 @@ dist/
 /hardware/quartus/incremental_db/
 /hardware/quartus/output_files/
 /hardware/quartus/*.qws
+/hardware/quartus/*.cdf
 /hardware/quartus/*.qdf
 /hardware/quartus/*.qws.*
 *.sof

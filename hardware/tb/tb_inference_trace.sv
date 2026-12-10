@@ -64,7 +64,7 @@ module tb_inference_trace;
     endtask
     initial begin
         $readmemh("../mem/finish_8/pixels.hex",pixels);
-        file=$fopen("../build/sim/inference/trace.jsonl","w");
+        file=$fopen("../build/sim/trace/trace.jsonl","w");
         if(!file) $fatal(1,"Cannot open trace");
         @(negedge clk);reset=1;
         @(negedge clk);reset=0;

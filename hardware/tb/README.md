@@ -22,6 +22,10 @@ $env:IVERILOG_BIN = 'D:/tools/iverilog/bin'
 A failed compile or test stops the run. Simulator outputs stay in ignored
 `hardware/build/sim/`. No script here programs the board or opens its UART port.
 
+Outputs are grouped into `blocks/`, `standalone_core/`, `full_system/`, and
+`trace/`. Older simulation outputs live separately under
+`hardware/build/previous_checks/simulation/` on the current PC.
+
 | Command | Checks |
 | --- | --- |
 | `./hardware/scripts/test_blocks.ps1` | PE arithmetic, 8×8 streaming, weight ROMs, input RAM, result accumulation, layer finishing, UART RX/TX |

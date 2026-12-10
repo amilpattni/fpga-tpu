@@ -13,15 +13,15 @@ verify this design. Open `hardware/quartus/fpga_tpu.qpf`.
 
 | Revision | Use |
 | --- | --- |
-| `de10_lite` | Complete design with physical board pins; use this to program the board |
-| `inference_check` | Standalone inference core with virtual I/O pins; useful for resource and timing checks |
+| `full_system` | Complete design with physical board pins; use this to program the board |
+| `standalone_core` | Standalone inference core with virtual I/O pins; useful for resource and timing checks |
 
-1. Select revision **de10_lite** and choose **Start Compilation**.
+1. Select revision **full_system** and choose **Start Compilation**.
 2. Check the compilation report and Timing Analyzer: setup and hold requirements
    should be met, with no unconstrained paths or critical warnings.
 3. Open **Tools → Programmer**. Select **USB-Blaster**, mode **JTAG**.
 4. Auto Detect the board and assign
-   `hardware/build/quartus/de10_lite/de10_lite.sof` to its 10M50DA device.
+   `hardware/build/quartus/full_system/full_system.sof` to its 10M50DA device.
 5. Enable **Program/Configure** and click **Start**.
 
 The `.sof` temporarily configures the FPGA. Reload it after power loss.
@@ -64,6 +64,26 @@ data to whom and how the two layers share the array.
 | `scripts/` | Simulation commands and optional trace capture |
 | `build/` | Ignored reports, simulator files, and local experiments |
 
+The active output folders are:
+
+```text
+build/
+  quartus/
+    full_system/       Complete board reports and full_system.sof
+    standalone_core/   Standalone inference-core reports
+  sim/
+    blocks/            Current unit-test outputs
+    standalone_core/   Complete core simulation
+    full_system/       UART/controller/core integration simulation
+    trace/             Recorded architecture trace and checked dataset
+  previous_checks/     Historical outputs and one-off experiments, local only
+```
+
+The `.qpf` and `.qsf` files under `quartus/` define what to build. Generated
+outputs stay under `build/` so the maintained project files remain easy to find.
+`previous_checks/` is an archive, not another working checkout. Edit the source
+files in this repository; the launcher and active Quartus revisions use them.
+
 ## Verify the design
 
 Install Icarus Verilog, then run from the repository root:
@@ -97,7 +117,7 @@ To capture and independently check a new trace:
 ```
 
 Trace checking additionally needs the Python environment and matching local
-integer checkpoint. Outputs stay under `build/sim/inference/`. Capturing a trace
+integer checkpoint. Outputs stay under `build/sim/trace/`. Capturing a trace
 does not automatically update the explorer's embedded data; update and verify
 the explorer when the RTL schedule changes.
 

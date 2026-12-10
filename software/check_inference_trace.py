@@ -5,7 +5,7 @@ from pathlib import Path
 import torch
 
 ROOT=Path(__file__).resolve().parents[1]
-folder=ROOT/'hardware/build/sim/inference'
+folder=ROOT/'hardware/build/sim/trace'
 trace=[json.loads(line) for line in (folder/'trace.jsonl').read_text().splitlines()]
 p=torch.load(ROOT/'artifacts/mnist-integer.pt',map_location='cpu',weights_only=True)
 def values(name):

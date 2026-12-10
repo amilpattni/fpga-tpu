@@ -28,9 +28,12 @@ function Invoke-Simulation {
     param(
         [string]$Top,
         [string[]]$Sources,
-        [string[]]$Parameters = @()
+        [string[]]$Parameters = @(),
+        [ValidateSet('blocks', 'standalone_core', 'full_system', 'trace')]
+        [string]$Group = 'blocks'
     )
-    $outputFolder = "../build/sim/$Top"
+    $outputFolder = "../build/sim/$Group"
+    if ($Group -eq 'blocks') { $outputFolder += "/$Top" }
     New-Item -ItemType Directory -Path $outputFolder -Force | Out-Null
     $compiled = "$outputFolder/$Top.vvp"
     & $iverilog -g2012 -Wall -s $Top @Parameters -o $compiled @Sources
