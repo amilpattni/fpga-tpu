@@ -27,8 +27,8 @@ verify this design. Open `hardware/quartus/fpga_tpu.qpf`.
 The `.sof` temporarily configures the FPGA. Reload it after power loss.
 KEY0 resets the running design. LEDR0–2 are held off in the main design.
 
-The [board guide](docs/board-guide.md) gives UART wiring, packet details, and
-recovery steps. With the board programmed and the drawing app disconnected,
+The [wiring guide](docs/board-guide.md) shows the connections.
+[UART packet details](docs/uart-protocol.md) are separate. With the board programmed and the drawing app disconnected,
 check its results from the repository root:
 
 ```powershell

@@ -15,5 +15,6 @@
 - Keep the user involved in hardware and tool setup. Before creating or changing those files, explain the proposed filenames, each file's role, and important settings or assumptions. Introduce new Quartus concepts in plain language and keep changes small enough to review together.
 - Bring meaningful design choices to the user with a clear explanation before proceeding.
 - Keep explanations brief. Use full_system and standalone_core for the two active Quartus revisions; keep generated outputs separate from source/settings and historical checks under ignored hardware/build/previous_checks/.
+- Use short, plain commit messages, such as "add uart" or "update readme". Keep setup instructions brief and put technical reference details in separate docs.
 - Maintain the working 784 → 64 → 10 model, integer reference, and complete 8x8 FPGA design. Verify changes against the exact integer arithmetic before updating the baseline.
 - Keep downloaded datasets and temporary files out of Git.
