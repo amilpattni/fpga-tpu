@@ -13,7 +13,7 @@ The FPGA runs a 784 → 64 → 10 neural network using integer weights and biase
 stored on the board. One 8×8 systolic array handles both layers, with RAM holding
 the values between them. The app also has CPU float and integer modes for comparison.
 
-This is a recorded RTL prediction, slowed down so you can follow the data:
+This is a recorded RTL prediction gif, slowed down so you can follow the data:
 
 ![Data moving through the inference core, including hidden RAM writes and the final prediction](hardware/docs/media/inference-walkthrough.gif)
 
@@ -32,11 +32,9 @@ set**. The FPGA matched all 160 software-reference scores across 16 test images.
 The compute time above excludes image transfer; UART accounts for most of the
 round trip.
 
-To try it, follow the [Python setup](software/README.md#setup),
-[Quartus walkthrough](hardware/docs/quartus-walkthrough.md), and
-[UART wiring guide](hardware/docs/board-guide.md). Once the board is programmed,
-double-click **Start Drawing App.cmd**. It opens FPGA mode on COM3; you can pick
-a different port in the app.
+[Python setup](software/README.md#setup)
+[Quartus walkthrough](hardware/docs/quartus-walkthrough.md)
+[UART wiring guide](hardware/docs/board-guide.md)
 
 - [software/](software/README.md) — drawing app, UART client, training, integer model, and benchmarks.
 - [hardware/rtl/](hardware/rtl/) — the SystemVerilog design.
