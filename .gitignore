@@ -50,3 +50,6 @@ dist/
 # Alternative exports are local experiments; only the active 8x8 model is maintained.
 /hardware/mem/weights_*/
 !/hardware/mem/weights_8x8/
+
+# Local working preferences
+/AGENTS.md
