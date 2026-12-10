@@ -1,4 +1,4 @@
-# FPGA TPU
+# MINI FPGA TPU
 
 A handwritten-digit recognizer running on a DE10-Lite FPGA. Draw a digit in the
 Python app, hit Predict, and the board sends back its prediction.
