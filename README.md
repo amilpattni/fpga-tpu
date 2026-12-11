@@ -43,4 +43,3 @@ round trip.
 - [hardware/tb/](hardware/tb/README.md) and [scripts/](hardware/scripts/) — tests and commands to run them.
 - [hardware/docs/](hardware/docs/) — architecture notes, setup guides, and the interactive explorer. Download/open its HTML in a browser to use it.
 
-Hardware design and architecture by me. Codex helped with the Python software and only some SystemVerilog implementation.
