@@ -29,7 +29,7 @@ function Invoke-Simulation {
         [string]$Top,
         [string[]]$Sources,
         [string[]]$Parameters = @(),
-        [ValidateSet('blocks', 'standalone_core', 'full_system', 'trace')]
+        [ValidateSet('blocks', 'standalone_core', 'full_system')]
         [string]$Group = 'blocks'
     )
     $outputFolder = "../build/sim/$Group"

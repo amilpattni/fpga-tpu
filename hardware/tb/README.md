@@ -22,8 +22,8 @@ $env:IVERILOG_BIN = 'D:/tools/iverilog/bin'
 A failed compile or test stops the run. Simulator outputs stay in ignored
 `hardware/build/sim/`. No script here programs the board or opens its UART port.
 
-Outputs are grouped into `blocks/`, `standalone_core/`, `full_system/`, and
-`trace/`. Older simulation outputs live separately under
+Outputs are grouped into `blocks/`, `standalone_core/`, and `full_system/`.
+Older simulation outputs live separately under
 `hardware/build/previous_checks/simulation/` on the current PC.
 
 | Command | Checks |
@@ -65,11 +65,3 @@ closed, run:
 This sends 16 reference images and compares all 160 returned scores. It needs
 the Python environment but no local model checkpoint. It reports UART-inclusive
 round-trip time. See the [board guide](../docs/board-guide.md) for wiring.
-
-## Optional architecture trace
-
-`tb_inference_trace.sv` observes a real RTL prediction for the interactive
-explorer. Run `./hardware/scripts/trace_inference.ps1` with the Python environment
-and matching local integer checkpoint. The checker validates individual PE
-operands/results, ROM timing, accumulation, hidden writes, and final outputs.
-This is optional and is not part of the normal regression command.

@@ -13,9 +13,9 @@ The FPGA runs a 784 → 64 → 10 neural network using integer weights and biase
 stored on the board. One 8×8 systolic array handles both layers, with RAM holding
 the values between them. The app also has CPU float and integer modes for comparison.
 
-This is a recorded RTL prediction gif, slowed down so you can follow the data:
+Data moving through both layers, animated from an RTL simulation. Playback is slowed down to show the calculations.
 
-![Data moving through the inference core, including hidden RAM writes and the final prediction](hardware/docs/media/inference-walkthrough.gif)
+https://github.com/user-attachments/assets/3f018aa1-d3f3-4a03-9ee0-6140953bf54f
 
 | Current 8×8 board design | Result |
 | --- | --- |
@@ -41,5 +41,5 @@ round trip.
 - [hardware/quartus/](hardware/quartus/) — project settings for the full system and standalone core.
 - [hardware/mem/](hardware/mem/README.md) — model ROM files and reference data.
 - [hardware/tb/](hardware/tb/README.md) and [scripts/](hardware/scripts/) — tests and commands to run them.
-- [hardware/docs/](hardware/docs/) — architecture notes, setup guides, and the interactive explorer. Download/open its HTML in a browser to use it.
+- [hardware/docs/](hardware/docs/) — architecture notes and setup guides.
 

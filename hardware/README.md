@@ -61,7 +61,7 @@ data to whom and how the two layers share the array.
 | `constraints/` | Board pins, board timing, and core-check timing |
 | `mem/` | Current weights, biases, finishing constants, and reference fixtures |
 | `tb/` | Current block and integration testbenches |
-| `scripts/` | Simulation commands and optional trace capture |
+| `scripts/` | Simulation commands |
 | `build/` | Ignored reports, simulator files, and local experiments |
 
 The active output folders are:
@@ -75,7 +75,6 @@ build/
     blocks/            Current unit-test outputs
     standalone_core/   Complete core simulation
     full_system/       UART/controller/core integration simulation
-    trace/             Recorded architecture trace and checked dataset
   previous_checks/     Historical outputs and one-off experiments, local only
 ```
 
@@ -102,24 +101,6 @@ The current complete-board compilation uses 9,996 logic elements, 128 embedded
 simulation takes 1,201 cycles, or 24.02 µs, excluding communication. Physical
 UART checks matched all 160 scores from 16 reference images, and live drawings
 have been verified through the app.
-
-## Interactive reference
-
-Open [inference-core-explorer.html](docs/inference-core-explorer.html) in a browser
-to inspect the recorded cycle-by-cycle trace. Its editable inline source is
-[inference-core-explorer.fragment.html](docs/inference-core-explorer.fragment.html).
-Both are kept as project references.
-
-To capture and independently check a new trace:
-
-```powershell
-./hardware/scripts/trace_inference.ps1
-```
-
-Trace checking additionally needs the Python environment and matching local
-integer checkpoint. Outputs stay under `build/sim/trace/`. Capturing a trace
-does not automatically update the explorer's embedded data; update and verify
-the explorer when the RTL schedule changes.
 
 The [RTL build reference plan](docs/rtl-build-plan.md) remains available for
 future changes. Older milestone-only builds and diagnostic designs are no longer

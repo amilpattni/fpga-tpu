@@ -97,6 +97,3 @@ The PE, array, buffers, feeder, and collector expose size or width parameters.
 The integrated core, bias layout, and current exports target 784 → 64 → 10 with
 an 8×8 array. Those layouts and control counts must be extended and tested when
 changing the complete configuration.
-
-Use the [interactive explorer](inference-core-explorer.html) to follow the
-actual recorded clock edges and inspect individual operands and memory accesses.
